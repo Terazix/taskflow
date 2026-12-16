@@ -1,0 +1,83 @@
+package com.taskflow;
+
+import java.lang.reflect.Array;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+public class TaskFlow {
+
+    public static final int MAX_TACHES_EN_COURS = 3;
+
+    private ArrayList<Membre> listemembre = new ArrayList<>();
+    private ArrayList<Projet> listeprojet = new ArrayList<>();
+    private HashMap<Projet,ArrayList<Tache>> tachedeprojet = new HashMap<>();
+
+    public void ajouterMembre(Membre membre){
+
+        for(Membre membres : listemembre){
+            if(membres.getEmail().equals(membre.getEmail())){
+                throw new IllegalArgumentException("Email deja utilisé");
+            }
+        }
+        listemembre.add(membre);
+    }
+
+    public Projet creerProjet(Membre createur, String nom){
+        if(!listemembre.contains(createur)){
+            throw new IllegalArgumentException("Createur pas enregistré");
+        }
+
+        if(!createur.peutAssignerDesTaches()){
+            throw new IllegalArgumentException("Vous n'avez pas le droit de creer un projet");
+        }
+
+        Projet project = new Projet(nom);
+        listeprojet.add(project);
+        tachedeprojet.put(project,new ArrayList<>());
+
+       return project;
+    }
+
+    public void ajouterTache(Projet projet,Tache tache){
+        if(!listeprojet.contains(projet)){
+            throw new IllegalArgumentException("Projet inexistant");
+        }else{
+            tachedeprojet.get(projet).add(tache);
+        }
+    }
+
+    public void assigner(Membre chef,Tache tache,Membre membre){
+        if(!chef.peutAssignerDesTaches()){
+            throw new IllegalArgumentException("Vous n'aver pas le droit");
+        }
+
+        if(!listemembre.contains(membre)){
+            throw new IllegalArgumentException("Le membre n'est pas enregistrer");
+        }
+
+        if(tacheNonTermineeDe(membre).size() >= MAX_TACHES_EN_COURS){
+            throw new IllegalArgumentException("Nombre de tache max deja atteint");
+        }
+
+        tache.setMembreassigne(membre);
+
+    }
+
+    public ArrayList<Tache> tacheNonTermineeDe(Membre membre){
+        ArrayList<Tache> resultat = new ArrayList<>();
+
+        for(ArrayList<Tache> taches : tachedeprojet.values()){
+
+            for(Tache tache : taches){
+
+                if(tache.getMembreassigne() == membre && tache.getStatut() != Statut.TERMINEE){
+                    resultat.add(tache);
+                }
+            }
+        }
+
+        return resultat;
+
+    }
+
+}
