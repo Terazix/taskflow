@@ -1,6 +1,8 @@
 package com.taskflow;
 
+import java.awt.*;
 import java.lang.reflect.Array;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -78,6 +80,66 @@ public class TaskFlow {
 
         return resultat;
 
+    }
+
+    public ArrayList<Tache> tacheDe(Membre membre){
+        ArrayList<Tache> resultat = new ArrayList<>();
+
+        for(ArrayList<Tache> taches : tachedeprojet.values()){
+            for(Tache tache : taches){
+                if(tache.getMembreassigne() == membre){
+                    resultat.add(tache);
+                }
+            }
+        }
+
+        return resultat;
+    }
+
+    public ArrayList<Tache> tachesParStatut(Projet projet,Statut statut){
+        if(!listeprojet.contains(projet)){
+            throw new IllegalArgumentException("Le projet n'existe pas");
+        }
+
+        ArrayList<Tache> resultat = new ArrayList<>();
+
+        for(Tache tache : tachedeprojet.get(projet)){
+            if(tache.getStatut() == statut){
+                resultat.add(tache);
+            }
+        }
+
+        return resultat;
+    }
+
+    public double avancement(Projet projet){
+        ArrayList<Tache> terminer = new ArrayList<>();
+
+        for(Tache tache : tachedeprojet.get(projet)){
+            if(tache.getStatut() == Statut.TERMINEE){
+                terminer.add(tache);
+            }
+        }
+
+        double resultat;
+
+        resultat = terminer.size() / tachedeprojet.get(projet).size();
+
+        return resultat;
+    }
+
+    public ArrayList<Tache> tachesEnRetard(LocalDate aujourdhui){
+        ArrayList<Tache> resultat = new ArrayList<>();
+
+        for(Projet projet : listeprojet){
+            for (Tache tache : tachedeprojet.get(projet)){
+                if(tache.estEnRetard(aujourdhui)){
+                    resultat.add(tache);
+                }
+            }
+        }
+
+        return resultat;
     }
 
 }
