@@ -14,9 +14,7 @@ public abstract class Membre {
 
     @Override
     public String toString() {
-        return "Membre" + ' ' +
-                "nom= " + nom + ' ' +
-                ", email= " + email + ' ';
+        return "Membre" + ' ' + "nom= " + nom + ' ' + ", email= " + email + ' ';
     }
 
     public String getEmail() {
