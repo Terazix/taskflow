@@ -1,7 +1,5 @@
 package com.taskflow;
 
-import java.awt.*;
-import java.lang.reflect.Array;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,12 +47,16 @@ public class TaskFlow {
     }
 
     public void assigner(Membre chef,Tache tache,Membre membre){
+       if(!listemembre.contains(chef)){
+           throw new IllegalArgumentException("Le chef n'est pas enregistré");
+       }
+
         if(!chef.peutAssignerDesTaches()){
-            throw new IllegalArgumentException("Vous n'aver pas le droit");
+            throw new IllegalArgumentException("Vous ne pouvez pas");
         }
 
         if(!listemembre.contains(membre)){
-            throw new IllegalArgumentException("Le membre n'est pas enregistrer");
+            throw new IllegalArgumentException("Le membre n'est pas enregistre");
         }
 
         if(tacheNonTermineeDe(membre).size() >= MAX_TACHES_EN_COURS){
@@ -154,7 +156,7 @@ public class TaskFlow {
             int nbTaches = tacheNonTermineeDe(membre).size();
             if (nbTaches > maxTaches) {
                 maxTaches = nbTaches;
-                plusCharge = membre;                           
+                plusCharge = membre;
             }
         }
 
