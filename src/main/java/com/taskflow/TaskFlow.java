@@ -112,20 +112,24 @@ public class TaskFlow {
         return resultat;
     }
 
-    public double avancement(Projet projet){
-        ArrayList<Tache> terminer = new ArrayList<>();
+    public double avancement(Projet projet) {
+        if (!listeprojet.contains(projet)) {
+            throw new IllegalArgumentException("Le projet n'existe pas");
+        }
 
-        for(Tache tache : tachedeprojet.get(projet)){
-            if(tache.getStatut() == Statut.TERMINEE){
-                terminer.add(tache);
+        ArrayList<Tache> taches = tachedeprojet.get(projet);
+        if (taches.isEmpty()) {
+            return 0;
+        }
+
+        int terminees = 0;
+        for (Tache tache : taches) {
+            if (tache.getStatut() == Statut.TERMINEE) {
+                terminees++;
             }
         }
 
-        double resultat;
-
-        resultat = terminer.size() / tachedeprojet.get(projet).size();
-
-        return resultat;
+        return (double) terminees / taches.size() * 100;
     }
 
     public ArrayList<Tache> tachesEnRetard(LocalDate aujourdhui){
@@ -141,5 +145,21 @@ public class TaskFlow {
 
         return resultat;
     }
+
+    public Membre membreLePlusCharge() {
+        Membre plusCharge = null;
+        int maxTaches = 0;
+
+        for (Membre membre : listemembre) {
+            int nbTaches = tacheNonTermineeDe(membre).size();
+            if (nbTaches > maxTaches) {
+                maxTaches = nbTaches;
+                plusCharge = membre;                           
+            }
+        }
+
+        return plusCharge;
+    }
+
 
 }
